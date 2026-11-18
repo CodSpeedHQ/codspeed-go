@@ -22,7 +22,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkNextAnsiEscapeSequence",
@@ -33,7 +34,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkNextAnsiEscapeSequence_Regex",
@@ -44,7 +46,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   }

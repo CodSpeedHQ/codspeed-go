@@ -22,7 +22,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "Benchmark10Fields",
@@ -33,7 +34,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "Benchmark5WithLazysNotUsed",
@@ -44,7 +46,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "Benchmark5WithLazysUsed",
@@ -55,7 +58,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "Benchmark5WithsNotUsed",
@@ -66,7 +70,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "Benchmark5WithsUsed",
@@ -77,7 +82,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAddCallerAndStacktrace",
@@ -88,7 +94,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAddCallerHook",
@@ -99,7 +106,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::field-only::any",
@@ -110,7 +118,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::field-only::typed",
@@ -121,7 +130,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::log-go::any",
@@ -132,7 +142,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::log-go::typed",
@@ -143,7 +154,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::log::any",
@@ -154,7 +166,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::string::log::typed",
@@ -165,7 +178,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::field-only::any",
@@ -176,7 +190,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::field-only::typed",
@@ -187,7 +202,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::log-go::any",
@@ -198,7 +214,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::log-go::typed",
@@ -209,7 +226,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::log::any",
@@ -220,7 +238,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkAny::stringer::log::typed",
@@ -231,7 +250,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBoolField",
@@ -242,7 +262,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBoolsArrayMarshaler",
@@ -253,7 +274,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBoolsReflect",
@@ -264,7 +286,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkByteStringField",
@@ -275,7 +298,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkDurationField",
@@ -286,7 +310,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkErrorField",
@@ -297,7 +322,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkErrorsField",
@@ -308,7 +334,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFloat64Field",
@@ -319,7 +346,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkInt64Field",
@@ -330,7 +358,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkIntField",
@@ -341,7 +370,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkLnSugarSingleStrArg",
@@ -352,7 +382,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkNoContext",
@@ -363,7 +394,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkObjectField",
@@ -374,7 +406,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkReflectField",
@@ -385,7 +418,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkStackField",
@@ -396,7 +430,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkStringField",
@@ -407,7 +442,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkStringerField",
@@ -418,7 +454,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSugarSingleStrArg",
@@ -429,7 +466,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkTimeField",
@@ -440,7 +478,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -463,7 +502,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBuffers::BytesBuffer",
@@ -474,7 +514,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBuffers::CustomBuffer",
@@ -485,7 +526,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -508,7 +550,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -531,7 +574,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkJSONLogMarshalerFunc",
@@ -542,7 +586,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkMultiWriteSyncer::2_discarder",
@@ -553,7 +598,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkMultiWriteSyncer::4_discarder",
@@ -564,7 +610,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkMultiWriteSyncer::4_discarder_with_buffer",
@@ -575,7 +622,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_Check::100_keys",
@@ -586,7 +634,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_Check::50_keys",
@@ -597,7 +646,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_Check::7_keys",
@@ -608,7 +658,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_CheckWithHook::100_keys",
@@ -619,7 +670,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_CheckWithHook::50_keys",
@@ -630,7 +682,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSampler_CheckWithHook::7_keys",
@@ -641,7 +694,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkStandardJSON",
@@ -652,7 +706,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkTeeCheck",
@@ -663,7 +718,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWriteSyncer::write_file_with_no_buffer",
@@ -674,7 +730,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkZapConsole",
@@ -685,7 +742,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkZapJSON",
@@ -696,7 +754,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkZapJSONFloat32AndComplex64",
@@ -707,7 +766,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -730,7 +790,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWriter::splits",
@@ -741,7 +802,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   }

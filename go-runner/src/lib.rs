@@ -2,7 +2,12 @@ use crate::{
     prelude::*,
     results::{raw_result::RawResult, walltime_results::WalltimeBenchmark},
 };
-use std::{collections::HashMap, path::Path};
+use std::{
+    collections::HashMap,
+    fs::File,
+    io::{BufWriter, Write},
+    path::Path,
+};
 
 pub mod cli;
 pub mod prelude;
@@ -55,9 +60,57 @@ pub fn collect_walltime_results(profile_dir: &Path) -> anyhow::Result<()> {
         let results_file = results_dir.join(format!("{pid}.json"));
         let walltime_results =
             results::walltime_results::WalltimeResults::new(walltime_benchmarks, creator)?;
-        std::fs::write(&results_file, serde_json::to_string(&walltime_results)?)?;
+        let mut writer = BufWriter::new(File::create(&results_file)?);
+        serde_json::to_writer(&mut writer, &walltime_results)?;
+        writer.flush()?;
         info!("Results written to {results_file:?}");
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_collect_walltime_results_writes_percentiles_and_rounds() {
+        let profile_dir = tempfile::TempDir::new().unwrap();
+        let raw_results_dir = profile_dir.path().join("raw_results");
+        std::fs::create_dir_all(&raw_results_dir).unwrap();
+        std::fs::write(
+            raw_results_dir.join("bench.json"),
+            serde_json::json!({
+                "name": "BenchmarkFoo",
+                "uri": "pkg/foo_test.go::BenchmarkFoo",
+                "pid": 42,
+                "codspeed_time_per_round_ns": [3000, 1000, 2000],
+                "codspeed_iters_per_round": [3, 1, 2],
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        collect_walltime_results(profile_dir.path()).unwrap();
+
+        let results: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(profile_dir.path().join("results/42.json")).unwrap(),
+        )
+        .unwrap();
+        let benchmark = &results["benchmarks"][0];
+        assert_eq!(
+            benchmark["stats"]["percentiles_ns"]
+                .as_array()
+                .unwrap()
+                .len(),
+            99
+        );
+        assert_eq!(
+            benchmark["walltime_rounds"],
+            serde_json::json!({
+                "times_per_round_ns": [3000, 1000, 2000],
+                "iters_per_round": [3, 1, 2],
+            })
+        );
+    }
 }

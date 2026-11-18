@@ -22,7 +22,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci20",
@@ -33,7 +34,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -56,7 +58,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci20",
@@ -67,7 +70,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -90,7 +94,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkMultiply",
@@ -101,7 +106,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   }

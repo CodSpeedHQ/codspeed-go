@@ -60,6 +60,7 @@ fn assert_results_snapshots(profile_dir: &Path, project_name: &str) {
         "[].creator.pid" => "[pid]",
         "[].creator.version" => "[version]",
         "[].benchmarks[].stats" => "[stats]",
+        "[].benchmarks[].walltime_rounds" => "[walltime_rounds]",
     });
 }
 

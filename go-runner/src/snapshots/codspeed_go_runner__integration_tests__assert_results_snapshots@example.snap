@@ -22,7 +22,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkTestifyWithNew",
@@ -33,7 +34,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkTestifyWithT",
@@ -44,7 +46,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithSlogAssert",
@@ -55,7 +58,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -78,7 +82,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -101,7 +106,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci10Parallel",
@@ -112,7 +118,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci20Parallel",
@@ -123,7 +130,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci20_Loop",
@@ -134,7 +142,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFibonacci20_bN",
@@ -145,7 +154,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkLargeSetup",
@@ -156,7 +166,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkLargeSetupInLoop",
@@ -167,7 +178,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkResetAfterSlowIterationsModern",
@@ -178,7 +190,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkShortWorkAfterSetupTraditional",
@@ -189,7 +202,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkShortWorkTraditional",
@@ -200,7 +214,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithOutlierMeasurementModern",
@@ -211,7 +226,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithOutlierMeasurementTraditional",
@@ -222,7 +238,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithStopModern",
@@ -233,7 +250,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithStopTraditional",
@@ -244,7 +262,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithTeardownInLoopModern",
@@ -255,7 +274,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithoutStartupModern",
@@ -266,7 +286,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWithoutStartupTraditional",
@@ -277,7 +298,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -300,7 +322,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkBufferWrite",
@@ -311,7 +334,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkCounterWithMutex",
@@ -322,7 +346,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkFSTestFS",
@@ -333,7 +358,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkIOTestReader",
@@ -344,7 +370,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkWriterFunc",
@@ -355,7 +382,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -378,7 +406,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep100ns_Loop",
@@ -389,7 +418,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep100us",
@@ -400,7 +430,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep100us_Loop",
@@ -411,7 +442,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep10ms",
@@ -422,7 +454,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep10ms_Loop",
@@ -433,7 +466,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep10us",
@@ -444,7 +478,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep10us_Loop",
@@ -455,7 +490,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep1ms",
@@ -466,7 +502,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep1ms_Loop",
@@ -477,7 +514,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep1us",
@@ -488,7 +526,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep1us_Loop",
@@ -499,7 +538,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep50ms",
@@ -510,7 +550,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       },
       {
         "name": "BenchmarkSleep50ms_Loop",
@@ -521,7 +562,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   },
@@ -544,7 +586,8 @@ expression: results
           "max_time_ns": null,
           "max_rounds": null
         },
-        "stats": "[stats]"
+        "stats": "[stats]",
+        "walltime_rounds": "[walltime_rounds]"
       }
     ]
   }
