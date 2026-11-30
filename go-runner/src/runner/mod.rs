@@ -66,9 +66,13 @@ fn run_cmd<P: AsRef<Path>>(
     cmd.args(&cli.packages);
     cmd.current_dir(dir);
 
-    // Create isolated Go caches to avoid conflicts when tests run concurrently
-    cmd.env("GOCACHE", _dir.path().join("gocache"));
-    cmd.env("GOMODCACHE", _dir.path().join("gomodcache"));
+    // Create isolated Go caches to avoid conflicts when tests run concurrently.
+    // Caches set by the user are kept, so CI can restore the build cache between runs.
+    for (var, cache_dir) in [("GOCACHE", "gocache"), ("GOMODCACHE", "gomodcache")] {
+        if std::env::var_os(var).is_none_or(|v| v.is_empty()) {
+            cmd.env(var, _dir.path().join(cache_dir));
+        }
+    }
 
     // The overlay includes instrument-hooks.go which uses cgo (`import "C"`).
     // If CGO_ENABLED=0 (e.g. no C compiler on a bare metal runner), Go silently

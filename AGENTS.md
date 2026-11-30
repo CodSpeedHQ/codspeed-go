@@ -56,12 +56,13 @@ Tests in `go-runner/src/integration_tests.rs` use real Go projects from `go-runn
 - `CODSPEED_RUNNER_MODE` — `walltime` (default), `simulation`, or `memory`
 - `CODSPEED_PROFILE_FOLDER` — where results are written (default: `/tmp`)
 - `CODSPEED_LOG` — log level filter (default: `info`)
+- `GOCACHE`, `GOMODCACHE` — used as is when set (default: fresh temp dirs per run)
 
 ## Gotchas
 
 - `instrument-hooks.go` requires cgo (`import "C"`). The runner sets `CGO_ENABLED=1` and checks for a C compiler before building. Without this, Go silently excludes the file causing "undefined: InstrumentHooks" errors.
 - The runner uses `$GOROOT/bin/go` directly (not PATH) to avoid infinite recursion with the runner binary intercepting `go test`.
-- The runner sets custom `GOCACHE` and `GOMODCACHE` to temp dirs to avoid cache conflicts.
+- The runner sets custom `GOCACHE` and `GOMODCACHE` to temp dirs to avoid cache conflicts, unless they are already set.
 - Overlay patches are maintained as `.patch` files alongside the full `.go` files in `go-runner/overlay/`. Use `update-patch.sh` to regenerate.
 
 ## Release Process
