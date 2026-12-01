@@ -19,5 +19,6 @@ install-path = "CARGO_HOME"
 install-updater = false
 # release.yml patches the generated installer (step "Retry the installer's archive download"),
 # so `dist generate` must not overwrite it. To regenerate release.yml, drop this line, run
-# `dist generate`, then restore that step.
+# `dist generate`, then restore that step and this line.
+# TODO(COD-4523): revisit the patch when installers download from our CDN.
 allow-dirty = ["ci"]
