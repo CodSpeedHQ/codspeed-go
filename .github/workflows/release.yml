@@ -204,13 +204,6 @@ jobs:
           echo "EOF" >> "$GITHUB_OUTPUT"
 
           cp dist-manifest.json "$BUILD_MANIFEST_NAME"
-      # The generated installer downloads the archive with a single `curl`
-      # (https://github.com/axodotdev/cargo-dist/pull/2311). GitHub Releases can answer HTTP 618
-      # for an expired signed link, which only --retry-all-errors retries.
-      - name: Retry the installer's archive download
-        run: |
-          sed -i 's/curl -sSfL /curl -sSfL --retry 5 --retry-all-errors /' target/distrib/codspeed-go-runner-installer.sh
-          grep -q -- --retry-all-errors target/distrib/codspeed-go-runner-installer.sh
       - name: "Upload artifacts"
         uses: actions/upload-artifact@v6
         with:
