@@ -62,10 +62,7 @@ impl WalltimeBenchmark {
         let time_per_iteration_per_round_ns: Vec<_> = times_per_round_ns
             .iter()
             .zip(iters_per_round)
-            .map(|(time_per_round, iter_per_round)| {
-                *time_per_round as u128 / *iter_per_round as u128
-            })
-            .map(|t| t as f64)
+            .map(|(&time_per_round, &iter_per_round)| time_per_round as f64 / iter_per_round as f64)
             .collect::<Vec<f64>>();
 
         let mut data = Data::new(time_per_iteration_per_round_ns);
@@ -211,5 +208,17 @@ mod tests {
             benchmark.stats.total_time,
             42. * total_rounds / 1_000_000_000.0
         );
+    }
+
+    #[test]
+    fn test_parse_bench_keeps_fractional_ns() {
+        let benchmark = WalltimeBenchmark::from_runtime_data(
+            NAME.to_string(),
+            URI.to_string(),
+            &[10],
+            &[57],
+            None,
+        );
+        assert_eq!(benchmark.stats.mean_ns, 5.7);
     }
 }
