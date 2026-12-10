@@ -251,6 +251,15 @@ func saveCodspeedResults(b *B, r BenchmarkResult, benchName string) {
 	b.codspeed.instrument_hooks.SetExecutedBenchmark(int32(os.Getpid()), benchUri)
 }
 
+// Drops the rounds and markers of earlier runs. ResetTimer keeps them, because runN calls it at
+// the start of every round.
+func (b *B) resetCodspeedRounds() {
+	b.codspeedItersPerRound = b.codspeedItersPerRound[:0]
+	b.codspeedTimePerRoundNs = b.codspeedTimePerRoundNs[:0]
+	b.startTimestamps = b.startTimestamps[:0]
+	b.stopTimestamps = b.stopTimestamps[:0]
+}
+
 func (b *B) sendAccumulatedTimestamps() {
 	for i := 0; i < len(b.startTimestamps); i++ {
 		b.instrument_hooks.AddBenchmarkTimestamps(
@@ -334,8 +343,9 @@ func runBenchmarkWithWarmup(b *B) {
 		warmupN = n
 	}
 
-	// Reset the fields from the warmup run
+	// Drop the rounds of the warmup run
 	b.ResetTimer()
+	b.resetCodspeedRounds()
 
 	// Final run:
 	benchD := b.benchTime.d
