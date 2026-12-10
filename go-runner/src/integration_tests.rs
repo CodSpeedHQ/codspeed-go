@@ -189,6 +189,10 @@ fn test_b_n_reports_every_round() {
     };
     let rounds = stats["rounds"].as_u64().unwrap();
     assert!(rounds > 1, "Only {rounds} round was reported");
+
+    // A 100ms run targets ~1ms per round. Losing the warmup duration gives ~10ms instead.
+    let round_ns = stats["median_ns"].as_f64().unwrap() * stats["iter_per_round"].as_f64().unwrap();
+    assert!(round_ns < 5_000_000.0, "Median round took {round_ns}ns");
 }
 
 /// `-benchtime=Nx` reports exactly one round of N iterations.
@@ -199,6 +203,25 @@ fn test_b_n_fixed_iterations_run_one_round() {
     };
     assert_eq!(stats["rounds"].as_u64(), Some(1));
     assert_eq!(stats["iter_per_round"].as_u64(), Some(10));
+}
+
+/// Setup before `b.ResetTimer()` that takes longer than the warmup must not limit `b.N`.
+#[test_log::test]
+fn test_b_n_setup_does_not_limit_iterations() {
+    // The warmup of a 100ms benchtime is 10ms, the benchmark setup takes 150ms.
+    const BENCHTIME: &str = "100ms";
+    // Counting setup would stop warmup at the first step of 100 iterations.
+    const FIRST_WARMUP_ITERS: u64 = 100;
+
+    let Some(stats) = run_example_benchmark("BenchmarkShortWorkAfterSetupTraditional", BENCHTIME)
+    else {
+        return;
+    };
+    let iter_per_round = stats["iter_per_round"].as_u64().unwrap();
+    assert!(
+        iter_per_round > FIRST_WARMUP_ITERS,
+        "Setup limited the benchmark to {iter_per_round} iterations per round"
+    );
 }
 
 fn can_build_project(project_dir: &Path) -> bool {
