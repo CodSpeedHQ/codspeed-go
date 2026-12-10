@@ -106,25 +106,20 @@ fn test_build_and_run(#[case] project_name: &str) {
     assert_results_snapshots(&profile_dir, project_name);
 }
 
-/// A `b.Loop()` round must include the timed work that runs before `b.StopTimer()`, even when
-/// `b.StartTimer()` is called again before the next `b.Loop()`.
-#[test_log::test]
-fn test_b_loop_round_includes_work_before_stop_timer() {
-    const BENCH_NAME: &str = "BenchmarkWithTeardownInLoopModern";
-    // The benchmark sleeps 1ms with the timer running in each iteration.
-    const MIN_ROUND_NS: f64 = 1_000_000.0;
-
+/// Runs one benchmark of the example project and returns its `stats`, or `None` when the example
+/// requires a different Go version.
+fn run_example_benchmark(bench_name: &str, benchtime: &str) -> Option<serde_json::Value> {
     let project_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("testdata/projects/example");
     if !can_build_project(&project_dir) {
-        warn!("Skipping {BENCH_NAME} because the example requires a different Go version");
-        return;
+        warn!("Skipping {bench_name} because the example requires a different Go version");
+        return None;
     }
 
     let temp_dir = TempDir::new().unwrap();
     let profile_dir = temp_dir.path().join("profile");
     let cli = crate::cli::Cli {
-        bench: format!("^{BENCH_NAME}$"),
-        benchtime: "1x".into(),
+        bench: format!("^{bench_name}$"),
+        benchtime: benchtime.into(),
         packages: vec![".".into()],
     };
     if let Err(error) = crate::run_benchmarks(&*profile_dir, project_dir.as_path(), &cli) {
@@ -141,14 +136,63 @@ fn test_b_loop_round_includes_work_before_stop_timer() {
     let benchmark = results
         .iter()
         .flat_map(|result| result["benchmarks"].as_array().unwrap())
-        .find(|benchmark| benchmark["name"] == BENCH_NAME)
+        .find(|benchmark| benchmark["name"] == bench_name)
         .expect("Benchmark result not found");
+    Some(benchmark["stats"].clone())
+}
 
-    let min_ns = benchmark["stats"]["min_ns"].as_f64().unwrap();
+/// A `b.Loop()` round must include the timed work that runs before `b.StopTimer()`, even when
+/// `b.StartTimer()` is called again before the next `b.Loop()`.
+#[test_log::test]
+fn test_b_loop_round_includes_work_before_stop_timer() {
+    // The benchmark sleeps 1ms with the timer running in each iteration.
+    const MIN_ROUND_NS: f64 = 1_000_000.0;
+
+    let Some(stats) = run_example_benchmark("BenchmarkWithTeardownInLoopModern", "1x") else {
+        return;
+    };
+    let min_ns = stats["min_ns"].as_f64().unwrap();
     assert!(
         min_ns >= MIN_ROUND_NS,
         "Round of {min_ns}ns does not include the timed work"
     );
+}
+
+/// `b.ResetTimer()` inside `b.Loop()` discards the iterations before it.
+#[test_log::test]
+fn test_b_loop_reset_timer_drops_earlier_iterations() {
+    // Kept iterations sleep 1ms, reset ones 10ms.
+    const MAX_ROUND_NS: f64 = 5_000_000.0;
+
+    let Some(stats) = run_example_benchmark("BenchmarkResetAfterSlowIterationsModern", "50ms")
+    else {
+        return;
+    };
+    let max_ns = stats["max_ns"].as_f64().unwrap();
+    assert!(
+        max_ns < MAX_ROUND_NS,
+        "Reset iteration of {max_ns}ns was kept"
+    );
+}
+
+/// Every measured round of a `b.N` benchmark is reported, not only the last one.
+#[test_log::test]
+fn test_b_n_reports_every_round() {
+    let Some(stats) = run_example_benchmark("BenchmarkShortWorkTraditional", "100ms") else {
+        return;
+    };
+    let rounds = stats["rounds"].as_u64().unwrap();
+    assert!(rounds > 1, "Only {rounds} round was reported");
+}
+
+/// `-benchtime=Nx` reports exactly one round of N iterations.
+#[test_log::test]
+fn test_b_n_fixed_iterations_run_one_round() {
+    let Some(stats) = run_example_benchmark("BenchmarkShortWorkTraditional", "10x") else {
+        return;
+    };
+    assert_eq!(stats["rounds"].as_u64(), Some(1));
+    assert_eq!(stats["iter_per_round"].as_u64(), Some(10));
 }
 
 fn can_build_project(project_dir: &Path) -> bool {

@@ -43,3 +43,14 @@ func actualWork() uint64 {
 	result := doWork(15)
 	return 42 + result
 }
+
+// Takes about 1µs, because each step depends on the previous one.
+//
+//go:noinline
+func shortWork() uint64 {
+	var result uint64
+	for i := 0; i < 1000; i++ {
+		result = result*6364136223846793005 + uint64(i)
+	}
+	return result
+}

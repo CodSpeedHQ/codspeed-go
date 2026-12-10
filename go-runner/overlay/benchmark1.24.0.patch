@@ -72,7 +72,7 @@
  	}
  }
 
-@@ -161,10 +170,19 @@
+@@ -161,10 +170,17 @@
  		b.startAllocs = memStats.Mallocs
  		b.startBytes = memStats.TotalAlloc
  		b.start = highPrecisionTimeNow()
@@ -83,16 +83,14 @@
 +	b.savedDuration = 0
  	b.netAllocs = 0
  	b.netBytes = 0
-+
-+	// Clear CodSpeed timestamp data
-+	b.codspeedItersPerRound = b.codspeedItersPerRound[:0]
-+	b.codspeedTimePerRoundNs = b.codspeedTimePerRoundNs[:0]
-+	b.startTimestamps = b.startTimestamps[:0]
-+	b.stopTimestamps = b.stopTimestamps[:0]
++	// All rounds of a b.Loop() belong to the current loop, a reset discards them.
++	if b.loop.n > 0 {
++		b.resetCodspeedRounds()
++	}
  }
 
  // SetBytes records the number of bytes processed in a single operation.
-@@ -180,6 +198,11 @@
+@@ -180,6 +196,11 @@
 
  // runN runs a single benchmark for the specified number of iterations.
  func (b *B) runN(n int) {
@@ -104,7 +102,7 @@
  	benchmarkLock.Lock()
  	defer benchmarkLock.Unlock()
  	ctx, cancelCtx := context.WithCancel(context.Background())
-@@ -192,7 +215,9 @@
+@@ -192,7 +213,9 @@
  	runtime.GC()
  	b.resetRaces()
  	b.N = n
@@ -115,7 +113,7 @@
  	b.ctx = ctx
  	b.cancelCtx = cancelCtx
 
-@@ -201,8 +226,13 @@
+@@ -201,13 +224,20 @@
  	b.StartTimer()
  	b.benchFunc(b)
  	b.StopTimer()
@@ -129,6 +127,13 @@
  }
 
  // run1 runs the first iteration of benchFunc. It reports whether more
+ // iterations of this benchmarks should be run.
+ func (b *B) run1() bool {
++	// Sub-benchmarks copy the parent state, drop its rounds.
++	b.resetCodspeedRounds()
+ 	if bstate := b.bstate; bstate != nil {
+ 		// Extend maxLen, if needed.
+ 		if n := len(b.name) + bstate.extLen + 1; n > bstate.maxLen {
 @@ -225,6 +255,8 @@
  	}()
  	<-b.signal
@@ -147,7 +152,7 @@
  		fmt.Fprintf(b.w, "goos: %s\n", runtime.GOOS)
  		fmt.Fprintf(b.w, "goarch: %s\n", runtime.GOARCH)
  		if b.importPath != "" {
-@@ -312,8 +346,8 @@
+@@ -312,29 +346,22 @@
  	}()
 
  	// b.Loop does its own ramp-up logic so we just need to run it once.
@@ -158,7 +163,10 @@
  		// Run the benchmark for at least the specified amount of time.
  		if b.benchTime.n > 0 {
  			// We already ran a single iteration in run1.
-@@ -323,18 +357,10 @@
+ 			// If -benchtime=1x was requested, use that result.
+ 			// See https://golang.org/issue/32051.
+ 			if b.benchTime.n > 1 {
++				b.resetCodspeedRounds()
  				b.runN(b.benchTime.n)
  			}
  		} else {
@@ -179,7 +187,7 @@
  }
 
  // Elapsed returns the measured elapsed time of the benchmark.
-@@ -368,42 +394,93 @@
+@@ -368,42 +395,94 @@
  }
 
  func (b *B) stopOrScaleBLoop() bool {
@@ -236,6 +244,7 @@
 +		b.loopStartTime = time.Now()
 +		b.codspeed.instrument_hooks.StartBenchmark()
  		b.ResetTimer()
++		b.resetCodspeedRounds()
 +		b.StartTimerWithoutMarker()
 +
 +		// Start the next iteration.
@@ -294,7 +303,7 @@
  }
 
  // Loop returns true as long as the benchmark should continue running.
-@@ -440,13 +517,41 @@
+@@ -440,13 +519,41 @@
  // whereas b.N-based benchmarks must run the benchmark function (and any
  // associated setup and cleanup) several times.
  func (b *B) Loop() bool {
@@ -338,7 +347,7 @@
  // BenchmarkResult contains the results of a benchmark run.
  type BenchmarkResult struct {
  	N         int           // The number of iterations.
-@@ -455,6 +560,9 @@
+@@ -455,6 +562,9 @@
  	MemAllocs uint64        // The total number of memory allocations.
  	MemBytes  uint64        // The total number of bytes allocated.
 
@@ -348,7 +357,7 @@
  	// Extra records additional metrics reported by ReportMetric.
  	Extra map[string]float64
  }
-@@ -635,6 +743,9 @@
+@@ -635,6 +745,9 @@
  			w:     os.Stdout,
  			bench: true,
  		},
@@ -358,7 +367,7 @@
  		importPath: importPath,
  		benchFunc: func(b *B) {
  			for _, Benchmark := range bs {
-@@ -644,6 +755,9 @@
+@@ -644,6 +757,9 @@
  		benchTime: benchTime,
  		bstate:    bstate,
  	}
@@ -368,7 +377,7 @@
  	if Verbose() {
  		main.chatty = newChattyPrinter(main.w)
  	}
-@@ -672,6 +786,7 @@
+@@ -672,6 +788,7 @@
  						chatty: b.chatty,
  						bench:  true,
  					},
@@ -376,7 +385,7 @@
  					benchFunc: b.benchFunc,
  					benchTime: b.benchTime,
  				}
-@@ -679,6 +794,8 @@
+@@ -679,6 +796,8 @@
  			}
  			r := b.doBench()
  			if b.failed {
@@ -385,7 +394,7 @@
  				// The output could be very long here, but probably isn't.
  				// We print it all, regardless, because we don't want to trim the reason
  				// the benchmark failed.
-@@ -686,6 +803,8 @@
+@@ -686,6 +805,8 @@
  				continue
  			}
  			results := r.String()
@@ -394,7 +403,7 @@
  			if b.chatty != nil {
  				fmt.Fprintf(b.w, "%-*s\t", s.maxLen, benchName)
  			}
-@@ -746,6 +865,7 @@
+@@ -746,6 +867,7 @@
  			chatty:  b.chatty,
  			bench:   true,
  		},
