@@ -195,6 +195,25 @@ fn test_b_n_fixed_iterations_run_one_round() {
     assert_eq!(stats["iter_per_round"].as_u64(), Some(10));
 }
 
+/// Setup before `b.ResetTimer()` that takes longer than the warmup must not limit `b.N`.
+#[test_log::test]
+fn test_b_n_setup_does_not_limit_iterations() {
+    // The warmup of a 100ms benchtime is 10ms, the benchmark setup takes 150ms.
+    const BENCHTIME: &str = "100ms";
+    // A warmup that counts the setup stops at 100 iterations.
+    const MIN_ITER_PER_ROUND: u64 = 1_000;
+
+    let Some(stats) = run_example_benchmark("BenchmarkShortWorkAfterSetupTraditional", BENCHTIME)
+    else {
+        return;
+    };
+    let iter_per_round = stats["iter_per_round"].as_u64().unwrap();
+    assert!(
+        iter_per_round >= MIN_ITER_PER_ROUND,
+        "Setup limited the benchmark to {iter_per_round} iterations per round"
+    );
+}
+
 fn can_build_project(project_dir: &Path) -> bool {
     if let Some(required_version) = project_go_version(project_dir) {
         let current_version = go_version().unwrap();

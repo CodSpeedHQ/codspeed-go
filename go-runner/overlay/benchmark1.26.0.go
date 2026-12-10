@@ -177,6 +177,7 @@ func (b *B) ResetTimer() {
 	b.savedDuration = 0
 	b.netAllocs = 0
 	b.netBytes = 0
+	b.lastResetTime = time.Now()
 	// All rounds of a b.Loop() belong to the current loop, a reset discards them.
 	if b.loop.n > 0 {
 		b.resetCodspeedRounds()

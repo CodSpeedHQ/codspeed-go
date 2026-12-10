@@ -181,6 +181,17 @@ expression: results
         "stats": "[stats]"
       },
       {
+        "name": "BenchmarkShortWorkAfterSetupTraditional",
+        "uri": "example/setup_test.go::BenchmarkShortWorkAfterSetupTraditional",
+        "config": {
+          "warmup_time_ns": null,
+          "min_round_time_ns": null,
+          "max_time_ns": null,
+          "max_rounds": null
+        },
+        "stats": "[stats]"
+      },
+      {
         "name": "BenchmarkShortWorkTraditional",
         "uri": "example/setup_test.go::BenchmarkShortWorkTraditional",
         "config": {
