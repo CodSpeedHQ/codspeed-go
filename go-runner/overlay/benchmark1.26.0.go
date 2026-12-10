@@ -177,12 +177,11 @@ func (b *B) ResetTimer() {
 	b.savedDuration = 0
 	b.netAllocs = 0
 	b.netBytes = 0
-
-	// Clear CodSpeed timestamp data
-	b.codspeedItersPerRound = b.codspeedItersPerRound[:0]
-	b.codspeedTimePerRoundNs = b.codspeedTimePerRoundNs[:0]
-	b.startTimestamps = b.startTimestamps[:0]
-	b.stopTimestamps = b.stopTimestamps[:0]
+	b.lastResetTime = time.Now()
+	// All rounds of a b.Loop() belong to the current loop, a reset discards them.
+	if b.loop.n > 0 {
+		b.resetCodspeedRounds()
+	}
 }
 
 // SetBytes records the number of bytes processed in a single operation.
@@ -238,6 +237,8 @@ func (b *B) __codspeed_root_frame__runN(n int) {
 // run1 runs the first iteration of benchFunc. It reports whether more
 // iterations of this benchmarks should be run.
 func (b *B) run1() bool {
+	// Sub-benchmarks copy the parent state, drop its rounds.
+	b.resetCodspeedRounds()
 	if bstate := b.bstate; bstate != nil {
 		// Extend maxLen, if needed.
 		if n := len(b.name) + bstate.extLen + 1; n > bstate.maxLen {
@@ -357,6 +358,7 @@ func (b *B) launch() {
 			// If -benchtime=1x was requested, use that result.
 			// See https://golang.org/issue/32051.
 			if b.benchTime.n > 1 {
+				b.resetCodspeedRounds()
 				b.runN(b.benchTime.n)
 			}
 		} else {
@@ -439,6 +441,7 @@ func (b *B) loopSlowPath() bool {
 		b.loopStartTime = time.Now()
 		b.codspeed.instrument_hooks.StartBenchmark()
 		b.ResetTimer()
+		b.resetCodspeedRounds()
 		b.StartTimerWithoutMarker()
 
 		// Start the next iteration.

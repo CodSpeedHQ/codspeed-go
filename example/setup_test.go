@@ -123,3 +123,39 @@ func BenchmarkWithStopModern(b *testing.B) {
 
 	b.StopTimer()
 }
+
+func BenchmarkShortWorkTraditional(b *testing.B) {
+	var result uint64
+	for i := 0; i < b.N; i++ {
+		result = shortWork()
+	}
+	runtime.KeepAlive(result)
+}
+
+// The setup takes longer than the warmup of the default benchtime, it must not limit b.N.
+func BenchmarkShortWorkAfterSetupTraditional(b *testing.B) {
+	time.Sleep(150 * time.Millisecond)
+	b.ResetTimer()
+
+	var result uint64
+	for i := 0; i < b.N; i++ {
+		result = shortWork()
+	}
+	runtime.KeepAlive(result)
+}
+
+// The slow first iterations are discarded by the b.ResetTimer() after them.
+func BenchmarkResetAfterSlowIterationsModern(b *testing.B) {
+	slowIterations := 3
+	for b.Loop() {
+		if slowIterations > 0 {
+			slowIterations--
+			time.Sleep(10 * time.Millisecond)
+			if slowIterations == 0 {
+				b.ResetTimer()
+			}
+			continue
+		}
+		time.Sleep(1 * time.Millisecond)
+	}
+}

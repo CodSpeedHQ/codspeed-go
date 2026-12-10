@@ -39,6 +39,10 @@ type codspeed struct {
 	// The start time of the first b.Loop() call. This includes the benchmark execution
 	// time, including the overhead of start/stop the timer each loop iteration.
 	loopStartTime time.Time
+
+	// Set by ResetTimer. The wall time since then, unlike b.duration, includes the pauses made
+	// with StopTimer/StartTimer inside the loop.
+	lastResetTime time.Time
 }
 
 // This is used to determine the maximum time a benchmark is allowed to run, with the overhead of our
@@ -251,6 +255,15 @@ func saveCodspeedResults(b *B, r BenchmarkResult, benchName string) {
 	b.codspeed.instrument_hooks.SetExecutedBenchmark(int32(os.Getpid()), benchUri)
 }
 
+// Drops the rounds and markers of earlier runs. ResetTimer keeps them, because runN calls it at
+// the start of every round.
+func (b *B) resetCodspeedRounds() {
+	b.codspeedItersPerRound = b.codspeedItersPerRound[:0]
+	b.codspeedTimePerRoundNs = b.codspeedTimePerRoundNs[:0]
+	b.startTimestamps = b.startTimestamps[:0]
+	b.stopTimestamps = b.stopTimestamps[:0]
+}
+
 func (b *B) sendAccumulatedTimestamps() {
 	for i := 0; i < len(b.startTimestamps); i++ {
 		b.instrument_hooks.AddBenchmarkTimestamps(
@@ -325,17 +338,18 @@ func runBenchmarkWithWarmup(b *B) {
 		prevIters := int64(b.N)
 		n = int64(predictN(goalns, prevIters, b.duration.Nanoseconds(), last))
 
-		// IMPORTANT: We have to measure the _whole_ execution time, to also take into account the setup/teardown time, which
-		// can be executed inside the loop. We can't execute 10k runs of 1ms when the setup takes 10ms every time.
-		start := time.Now()
+		// Setup before b.ResetTimer() and runtime.GC() must not count, otherwise slow setup stops
+		// the warmup at a tiny N. Pauses inside the loop must count: we can't execute 10k runs of
+		// 1ms when the loop also pauses the timer for 10ms every time.
 		b.runN(int(n))
-		b.duration = time.Since(start)
+		b.duration = time.Since(b.lastResetTime)
 
 		warmupN = n
 	}
 
-	// Reset the fields from the warmup run
+	// Drop the rounds of the warmup run
 	b.ResetTimer()
+	b.resetCodspeedRounds()
 
 	// Final run:
 	benchD := b.benchTime.d
