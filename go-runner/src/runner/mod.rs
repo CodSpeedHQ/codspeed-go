@@ -43,7 +43,7 @@ fn run_cmd<P: AsRef<Path>>(
     // Check early, before downloading instrument-hooks and generating the overlay.
     check_c_compiler(&go_binary)?;
 
-    let (_dir, overlay_file) = overlay::get_overlay_file(profile_dir.as_ref())?;
+    let (_dir, overlay_file) = overlay::get_overlay_file()?;
 
     // Go rejects overlay replacements of files beneath GOMODCACHE. A toolchain downloaded
     // through GOTOOLCHAIN lives there, so the user's module cache can't be kept in that case.
@@ -85,6 +85,9 @@ fn run_cmd<P: AsRef<Path>>(
     // If CGO_ENABLED=0 (e.g. no C compiler on a bare metal runner), Go silently
     // excludes the file, causing "undefined: InstrumentHooks" build errors.
     cmd.env("CGO_ENABLED", "1");
+
+    // Read by the overlay at runtime, so the overlay content stays the same across runs.
+    cmd.env("CODSPEED_PROFILE_FOLDER", profile_dir.as_ref());
 
     Ok((_dir, cmd))
 }

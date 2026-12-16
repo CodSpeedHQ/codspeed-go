@@ -35,7 +35,7 @@ Rust workspace with a single crate: `go-runner/` (`codspeed-go-runner`), edition
 - `codspeed.go` — CodSpeed measurement logic, result saving, `codspeed` struct with per-round measurements
 - `instrument-hooks.go` — cgo FFI bindings to the C instrument-hooks library (downloaded at runtime)
 
-The overlay uses `@@PLACEHOLDER@@` strings that the Rust runner substitutes at runtime (`@@INSTRUMENT_HOOKS_DIR@@`, `@@CODSPEED_PROFILE_DIR@@`, `@@GO_RUNNER_VERSION@@`).
+The overlay uses `@@PLACEHOLDER@@` strings that the Rust runner substitutes at runtime (`@@INSTRUMENT_HOOKS_DIR@@`, `@@GO_RUNNER_VERSION@@`). The substituted overlay must be identical across runs so Go can reuse its build cache; per-run values such as the profile dir are passed through env vars (`CODSPEED_PROFILE_FOLDER`).
 
 **CLI parser:** Custom hand-rolled parser in `cli.rs` because Go uses single-dash flags (`-bench`, `-benchtime`) which clap/structopt don't support.
 

@@ -216,7 +216,7 @@ func saveCodspeedResults(b *B, r BenchmarkResult, benchName string) {
 		CodspeedItersPerRound:  r.CodspeedItersPerRound,
 	}
 
-	profileDir := "@@CODSPEED_PROFILE_DIR@@" // NOTE: This will be replaced by the go-runner
+	profileDir := os.Getenv("CODSPEED_PROFILE_FOLDER") // NOTE: Set by the go-runner
 	if err := os.MkdirAll(filepath.Join(profileDir, "raw_results"), 0755); err != nil {
 		fmt.Fprintf(os.Stderr, "failed to create raw results directory: %v\n", err)
 		return

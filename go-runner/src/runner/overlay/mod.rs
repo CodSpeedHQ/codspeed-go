@@ -1,10 +1,6 @@
 use anyhow::{bail, ensure};
 use semver::Version;
-use std::{
-    collections::HashMap,
-    path::{Path, PathBuf},
-    process::Command,
-};
+use std::{collections::HashMap, path::PathBuf, process::Command};
 use tempfile::TempDir;
 
 mod instrument_hooks;
@@ -17,11 +13,10 @@ const OVERLAY_TEMPLATES: &[(&str, &str)] = &[
     ),
 ];
 
-fn get_overlay_files(
-    profile_dir: &Path,
-    temp_dir: &TempDir,
-) -> anyhow::Result<HashMap<String, String>> {
-    let instrument_hooks_dir = instrument_hooks::download_instrument_hooks(temp_dir)?;
+/// The generated files must be identical across runs, otherwise Go rebuilds `testing` and every
+/// package depending on it instead of reusing the build cache.
+fn get_overlay_files() -> anyhow::Result<HashMap<String, String>> {
+    let instrument_hooks_dir = instrument_hooks::download_instrument_hooks()?;
 
     let mut files = HashMap::new();
 
@@ -43,21 +38,20 @@ fn get_overlay_files(
                 "@@INSTRUMENT_HOOKS_DIR@@",
                 &instrument_hooks_dir.to_string_lossy(),
             )
-            .replace("@@CODSPEED_PROFILE_DIR@@", &profile_dir.to_string_lossy())
             .replace("@@GO_RUNNER_VERSION@@", env!("CARGO_PKG_VERSION"));
         files.insert(file_name.to_string(), content);
     }
     Ok(files)
 }
 
-pub fn get_overlay_file(profile_dir: &Path) -> anyhow::Result<(TempDir, PathBuf)> {
+pub fn get_overlay_file() -> anyhow::Result<(TempDir, PathBuf)> {
     let overlay_dir = TempDir::new()?;
     let goroot_dir = find_goroot()?.join("src").join("testing");
     ensure!(goroot_dir.exists(), "GOROOT/src/testing does not exist");
 
     // Put all the overlay files into $GOROOT/src/testing
     let mut replaces = HashMap::new();
-    for (file_name, content) in get_overlay_files(profile_dir, &overlay_dir)? {
+    for (file_name, content) in get_overlay_files()? {
         let real_path = goroot_dir.join(&file_name);
         let patch_path = overlay_dir.path().join(&file_name);
 
