@@ -1,0 +1,25 @@
+name: "Cache Go builds"
+description: "Export GOCACHE/GOMODCACHE so the runner keeps them, and cache them across runs"
+
+inputs:
+  key:
+    description: "Cache key prefix, unique per job configuration"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Export the Go cache paths
+      shell: bash
+      run: |
+        echo "GOCACHE=$(go env GOCACHE)" >> "$GITHUB_ENV"
+        echo "GOMODCACHE=$(go env GOMODCACHE)" >> "$GITHUB_ENV"
+    # setup-go keys its cache on go.sum only and skips saving on a key hit, so the benchmark
+    # build output would never be stored. Saving per commit keeps the cache warm.
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ${{ env.GOCACHE }}
+          ${{ env.GOMODCACHE }}
+        key: go-${{ runner.os }}-${{ runner.arch }}-${{ inputs.key }}-${{ github.sha }}
+        restore-keys: go-${{ runner.os }}-${{ runner.arch }}-${{ inputs.key }}-
