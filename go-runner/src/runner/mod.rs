@@ -45,6 +45,12 @@ fn run_cmd<P: AsRef<Path>>(
 
     let (_dir, overlay_file) = overlay::get_overlay_file(profile_dir.as_ref())?;
 
+    // Go rejects overlay replacements of files beneath GOMODCACHE. A toolchain downloaded
+    // through GOTOOLCHAIN lives there, so the user's module cache can't be kept in that case.
+    let keep_user_gomodcache = std::env::var_os("GOMODCACHE")
+        .filter(|v| !v.is_empty())
+        .is_some_and(|gomodcache| !go_binary.starts_with(gomodcache));
+
     // Convert the CLI struct into a command:
     let mut cmd = Command::new(go_binary);
     cmd.args([
@@ -68,10 +74,11 @@ fn run_cmd<P: AsRef<Path>>(
 
     // Create isolated Go caches to avoid conflicts when tests run concurrently.
     // Caches set by the user are kept, so CI can restore the build cache between runs.
-    for (var, cache_dir) in [("GOCACHE", "gocache"), ("GOMODCACHE", "gomodcache")] {
-        if std::env::var_os(var).is_none_or(|v| v.is_empty()) {
-            cmd.env(var, _dir.path().join(cache_dir));
-        }
+    if std::env::var_os("GOCACHE").is_none_or(|v| v.is_empty()) {
+        cmd.env("GOCACHE", _dir.path().join("gocache"));
+    }
+    if !keep_user_gomodcache {
+        cmd.env("GOMODCACHE", _dir.path().join("gomodcache"));
     }
 
     // The overlay includes instrument-hooks.go which uses cgo (`import "C"`).
