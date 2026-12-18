@@ -5,6 +5,24 @@
 
 
 
+## [1.5.0] - 2026-12-18
+
+### <!-- 0 -->🚀 Features
+- Keep GOCACHE and GOMODCACHE when they're set (#71) by @marten-seemann in [#71](https://github.com/CodSpeedHQ/codspeed-go/pull/71)
+
+### <!-- 1 -->🐛 Bug Fixes
+- Keep fractional ns when computing time per iteration by @not-matthias in [#75](https://github.com/CodSpeedHQ/codspeed-go/pull/75)
+- Stop untimed setup from deciding b.N by @not-matthias
+- Report every measured round of b.N benchmarks by @not-matthias
+- Ignore GOMODCACHE when it contains GOROOT by @not-matthias
+
+### <!-- 4 -->⚡ Performance
+- Keep the overlay identical across runs by @not-matthias in [#76](https://github.com/CodSpeedHQ/codspeed-go/pull/76)
+
+### <!-- 7 -->⚙️ Internals
+- Cache Go builds in the benchmark jobs by @not-matthias
+
+
 ## [1.4.0] - 2026-11-03
 
 ### <!-- 1 -->🐛 Bug Fixes
