@@ -5,16 +5,18 @@ set -e
 # This downloads unpatched Go benchmark.go files and diffs them against our patched versions
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSIONS=("1.24.0" "1.25.0" "1.26.0")
+VERSIONS=("1.24.0" "1.25.0" "1.26.0" "1.28.0:1.28rc1")
 
-for VERSION in "${VERSIONS[@]}"; do
+for ENTRY in "${VERSIONS[@]}"; do
+    VERSION="${ENTRY%%:*}"
+    TAG="${ENTRY##*:}"
     PATCH_FILE="$SCRIPT_DIR/benchmark${VERSION}.patch"
     PATCHED_FILE="$SCRIPT_DIR/benchmark${VERSION}.go"
     UNPATCHED_FILE=$(mktemp)
 
     # Download the unpatched benchmark.go from Go's repository
     wget -q -O "$UNPATCHED_FILE" \
-        "https://github.com/golang/go/raw/refs/tags/go${VERSION}/src/testing/benchmark.go" \
+        "https://github.com/golang/go/raw/refs/tags/go${TAG}/src/testing/benchmark.go" \
         || { echo "Failed to download benchmark.go for Go $VERSION"; rm "$UNPATCHED_FILE"; exit 1; }
 
     # Set both files to have the same timestamp (epoch) to avoid timestamp differences in the patch

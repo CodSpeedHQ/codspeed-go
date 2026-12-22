@@ -250,10 +250,8 @@ fn go_version() -> anyhow::Result<semver::Version> {
     let go_version_str = output
         .split_whitespace()
         .nth(2)
-        .context("Failed to parse Go version")?
-        .strip_prefix("go")
-        .context("Failed to strip 'go' prefix")?;
-    Ok(semver::Version::parse(go_version_str)?)
+        .context("Failed to parse Go version")?;
+    crate::runner::parse_go_version(go_version_str)
 }
 
 // Check whether the go.mod expects a specific Go version, and skip the test if not met

@@ -22,7 +22,9 @@ fn get_overlay_files() -> anyhow::Result<HashMap<String, String>> {
 
     // Select the appropriate benchmark file based on Go version
     let go_version = detect_go_version()?;
-    let content = if go_version >= Version::new(1, 26, 0) {
+    let content = if go_version >= Version::new(1, 28, 0) {
+        include_str!("../../../overlay/benchmark1.28.0.go")
+    } else if go_version >= Version::new(1, 26, 0) {
         include_str!("../../../overlay/benchmark1.26.0.go")
     } else if go_version >= Version::new(1, 25, 0) {
         include_str!("../../../overlay/benchmark1.25.0.go")
@@ -98,10 +100,5 @@ fn detect_go_version() -> anyhow::Result<Version> {
     }
     let version_str = String::from_utf8_lossy(&output.stdout).trim().to_string();
 
-    // Remove "go" prefix (e.g., "go1.25.2" -> "1.25.2")
-    let version_str = version_str
-        .strip_prefix("go")
-        .ok_or_else(|| anyhow::anyhow!("Invalid Go version format: {}", version_str))?;
-
-    Ok(Version::parse(version_str)?)
+    super::parse_go_version(&version_str)
 }

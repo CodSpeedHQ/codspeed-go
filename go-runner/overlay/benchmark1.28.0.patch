@@ -1,0 +1,297 @@
+--- benchmark1.28.0.go
++++ overlay/benchmark1.28.0.go
+@@ -93,6 +93,7 @@
+ // affecting benchmark results.
+ type B struct {
+ 	common
++	codspeed
+ 	importPath       string // import path of the package containing the benchmark
+ 	bstate           *benchState
+ 	N                int
+@@ -136,27 +137,23 @@
+ // before a benchmark starts, but it can also be used to resume timing after
+ // a call to [B.StopTimer].
+ func (b *B) StartTimer() {
+-	if !b.timerOn {
+-		runtime.ReadMemStats(&memStats)
+-		b.startAllocs = memStats.Mallocs
+-		b.startBytes = memStats.TotalAlloc
+-		b.start = time.Now()
+-		b.timerOn = true
+-		b.loop.i &^= loopPoisonTimer
++	timerOn := b.timerOn
++
++	b.StartTimerWithoutMarker()
++
++	if !timerOn {
++		b.startTimestamp = CurrentTimestamp()
+ 	}
+ }
+
+-// StopTimer stops timing a test. This can be used to pause the timer
+-// while performing steps that you don't want to measure.
+ func (b *B) StopTimer() {
+-	if b.timerOn {
+-		b.duration += time.Since(b.start)
+-		runtime.ReadMemStats(&memStats)
+-		b.netAllocs += memStats.Mallocs - b.startAllocs
+-		b.netBytes += memStats.TotalAlloc - b.startBytes
+-		b.timerOn = false
+-		// If we hit B.Loop with the timer stopped, fail.
+-		b.loop.i |= loopPoisonTimer
++	endTimestamp := CurrentTimestamp()
++	timerOn := b.timerOn
++
++	b.StopTimerWithoutMarker()
++
++	if timerOn {
++		b.AddBenchmarkMarkers(endTimestamp)
+ 	}
+ }
+
+@@ -176,10 +173,18 @@
+ 		b.startAllocs = memStats.Mallocs
+ 		b.startBytes = memStats.TotalAlloc
+ 		b.start = time.Now()
++
++		b.startTimestamp = CurrentTimestamp()
+ 	}
+ 	b.duration = 0
++	b.savedDuration = 0
+ 	b.netAllocs = 0
+ 	b.netBytes = 0
++	b.lastResetTime = time.Now()
++	// All rounds of a b.Loop() belong to the current loop, a reset discards them.
++	if b.loop.n > 0 {
++		b.resetCodspeedRounds()
++	}
+ }
+
+ // SetBytes records the number of bytes processed in a single operation.
+@@ -195,6 +200,11 @@
+
+ // runN runs a single benchmark for the specified number of iterations.
+ func (b *B) runN(n int) {
++	b.__codspeed_root_frame__runN(n)
++}
++
++//go:noinline
++func (b *B) __codspeed_root_frame__runN(n int) {
+ 	benchmarkLock.Lock()
+ 	defer benchmarkLock.Unlock()
+ 	ctx, cancelCtx := context.WithCancel(context.Background())
+@@ -218,6 +228,7 @@
+ 	b.StartTimer()
+ 	b.benchFunc(b)
+ 	b.StopTimer()
++	b.SaveMeasurement()
+ 	b.previousN = n
+ 	b.previousDuration = b.duration
+
+@@ -229,6 +240,8 @@
+ // run1 runs the first iteration of benchFunc. It reports whether more
+ // iterations of this benchmarks should be run.
+ func (b *B) run1() bool {
++	// Sub-benchmarks copy the parent state, drop its rounds.
++	b.resetCodspeedRounds()
+ 	if bstate := b.bstate; bstate != nil {
+ 		// Extend maxLen, if needed.
+ 		if n := len(b.name) + bstate.extLen + 1; n > bstate.maxLen {
+@@ -246,6 +259,8 @@
+ 	}()
+ 	<-b.signal
+ 	if b.failed {
++		// This case can happen with a `b.Loop()` benchmark if any of the iterations fail
++		ensureBenchmarkIsStopped(b)
+ 		fmt.Fprintf(b.w, "%s--- FAIL: %s\n%s", b.chatty.prefix(), b.name, b.output)
+ 		return false
+ 	}
+@@ -274,6 +289,8 @@
+ // subbenchmarks. b must not have subbenchmarks.
+ func (b *B) run() {
+ 	labelsOnce.Do(func() {
++		fmt.Fprintf(b.w, "Running with CodSpeed (mode: walltime)\n")
++
+ 		fmt.Fprintf(b.w, "goos: %s\n", runtime.GOOS)
+ 		fmt.Fprintf(b.w, "goarch: %s\n", runtime.GOARCH)
+ 		if b.importPath != "" {
+@@ -344,21 +361,14 @@
+ 			// If -benchtime=1x was requested, use that result.
+ 			// See https://golang.org/issue/32051.
+ 			if b.benchTime.n > 1 {
++				b.resetCodspeedRounds()
+ 				b.runN(b.benchTime.n)
+ 			}
+ 		} else {
+-			d := b.benchTime.d
+-			for n := int64(1); !b.failed && b.duration < d && n < 1e9; {
+-				last := n
+-				// Predict required iterations.
+-				goalns := d.Nanoseconds()
+-				prevIters := int64(b.N)
+-				n = int64(predictN(goalns, prevIters, b.duration.Nanoseconds(), last))
+-				b.runN(int(n))
+-			}
++			runBenchmarkWithWarmup(b)
+ 		}
+ 	}
+-	b.result = BenchmarkResult{b.N, b.duration, b.bytes, b.netAllocs, b.netBytes, b.extra}
++	b.result = BenchmarkResult{b.N, b.duration, b.bytes, b.netAllocs, b.netBytes, b.codspeedTimePerRoundNs, b.codspeedItersPerRound, b.extra}
+ }
+
+ // Elapsed returns the measured elapsed time of the benchmark.
+@@ -372,6 +382,14 @@
+ 	return d
+ }
+
++func (b *B) codspeedStartTimer() {
++	b.start = time.Now()
++}
++
++func (b *B) codspeedElapsed() time.Duration {
++	return time.Since(b.start)
++}
++
+ // ReportMetric adds "n unit" to the reported benchmark results.
+ // If the metric is per-iteration, the caller should divide by b.N,
+ // and by convention units should end in "/op".
+@@ -413,9 +431,9 @@
+
+ func (b *B) loopSlowPath() bool {
+ 	// Consistency checks
+-	if !b.timerOn {
+-		b.Fatal("B.Loop called with timer stopped")
+-	}
++	// if !b.timerOn {
++	// 	b.Fatal("B.Loop called with timer stopped")
++	// }
+ 	if b.loop.i&loopPoisonMask != 0 {
+ 		panic(fmt.Sprintf("unknown loop stop condition: %#x", b.loop.i))
+ 	}
+@@ -431,7 +449,11 @@
+ 		}
+ 		// Within a b.Loop loop, we don't use b.N (to avoid confusion).
+ 		b.N = 0
++		b.loopStartTime = time.Now()
++		b.codspeed.instrument_hooks.StartBenchmark()
+ 		b.ResetTimer()
++		b.resetCodspeedRounds()
++		b.StartTimerWithoutMarker()
+
+ 		// Start the next iteration.
+ 		b.loop.i++
+@@ -450,16 +472,31 @@
+ 		more = false
+ 	} else {
+ 		// Handle fixed time case
+-		more = b.stopOrScaleBLoop()
++		more = b.stopOrScaleBLoopCodspeed()
+ 	}
+ 	if !more {
+-		b.StopTimer()
++		// NOTE: We could move the endTimestamp capturing further up or even into the Loop() function
++		// but this will result in a huge performance degradation since the C FFI calls are expensive.
++		//
++		// The only downside of having this here, is that there's a small chance of perf sampling the
++		// benchmark framework code which already happens anyway because we only emit 1 pair of
++		// start/stop markers per benchmark to minimize overhead and allow full flamegraphs.
++		endTimestamp := CurrentTimestamp()
++
++		// Edge case: The timer is stopped in b.Loop() which prevents any further calls to
++		// StopTimer() from adding the benchmark markers. We have to manually submit them here,
++		// once the benchmark loop is done.
++		b.AddBenchmarkMarkers(endTimestamp)
++		b.codspeed.instrument_hooks.StopBenchmark()
++		b.sendAccumulatedTimestamps()
++
+ 		// Commit iteration count
+ 		b.N = int(b.loop.n)
+ 		b.loop.done = true
+ 		return false
+ 	}
+
++	b.StartTimerWithoutMarker()
+ 	// Start the next iteration.
+ 	b.loop.i++
+ 	return true
+@@ -500,6 +537,8 @@
+ // whereas b.N-based benchmarks must run the benchmark function (and any
+ // associated setup and cleanup) several times.
+ func (b *B) Loop() bool {
++	b.StopTimerWithoutMarker()
++	b.SaveMeasurement()
+ 	// This is written such that the fast path is as fast as possible and can be
+ 	// inlined.
+ 	//
+@@ -514,6 +553,7 @@
+ 	//   path can do consistency checks and fail.
+ 	if b.loop.i < b.loop.n {
+ 		b.loop.i++
++		b.StartTimerWithoutMarker()
+ 		return true
+ 	}
+ 	return b.loopSlowPath()
+@@ -540,6 +580,9 @@
+ 	MemAllocs uint64        // The total number of memory allocations.
+ 	MemBytes  uint64        // The total number of bytes allocated.
+
++	CodspeedTimePerRoundNs []time.Duration
++	CodspeedItersPerRound  []int64
++
+ 	// Extra records additional metrics reported by ReportMetric.
+ 	Extra map[string]float64
+ }
+@@ -720,6 +763,9 @@
+ 			w:     os.Stdout,
+ 			bench: true,
+ 		},
++		codspeed: codspeed{
++			instrument_hooks: NewInstrumentHooks(),
++		},
+ 		importPath: importPath,
+ 		benchFunc: func(b *B) {
+ 			for _, Benchmark := range bs {
+@@ -729,6 +775,9 @@
+ 		benchTime: benchTime,
+ 		bstate:    bstate,
+ 	}
++	defer main.codspeed.instrument_hooks.Close()
++	writeGoEnvironment(main.codspeed.instrument_hooks)
++
+ 	if Verbose() {
+ 		main.chatty = newChattyPrinter(main.w)
+ 	}
+@@ -760,6 +809,7 @@
+ 						chatty: b.chatty,
+ 						bench:  true,
+ 					},
++					codspeed:  b.codspeed,
+ 					benchFunc: b.benchFunc,
+ 					benchTime: b.benchTime,
+ 				}
+@@ -768,6 +818,8 @@
+ 			}
+ 			r := b.doBench()
+ 			if b.failed {
++				ensureBenchmarkIsStopped(b)
++
+ 				// The output could be very long here, but probably isn't.
+ 				// We print it all, regardless, because we don't want to trim the reason
+ 				// the benchmark failed.
+@@ -775,6 +827,8 @@
+ 				continue
+ 			}
+ 			results := r.String()
++			saveCodspeedResults(b, r, benchName)
++
+ 			if b.chatty != nil {
+ 				fmt.Fprintf(b.w, "%-*s\t", s.maxLen, benchName)
+ 			}
+@@ -835,6 +889,7 @@
+ 			chatty:  b.chatty,
+ 			bench:   true,
+ 		},
++		codspeed:   b.codspeed,
+ 		importPath: b.importPath,
+ 		benchFunc:  f,
+ 		benchTime:  b.benchTime,

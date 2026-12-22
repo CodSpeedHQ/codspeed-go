@@ -195,6 +195,12 @@ func saveCodspeedResults(b *B, r BenchmarkResult, benchName string) {
 	var nameParts []string
 	current := &b.common
 	for current.parent != nil {
+		// Go 1.28 points repeated-run clones at the original B, keeping its name.
+		if current.parent.name == current.name {
+			current = current.parent
+			continue
+		}
+
 		// Extract the sub-benchmark part by removing parent prefix
 		parentName := current.parent.name
 		if strings.HasPrefix(current.name, parentName+"/") {
@@ -302,7 +308,7 @@ func (b *B) SaveMeasurement() {
 // while performing steps that you don't want to measure.
 func (b *B) StopTimerWithoutMarker() {
 	if b.timerOn {
-		timeSinceStart := highPrecisionTimeSince(b.start)
+		timeSinceStart := b.codspeedElapsed()
 		b.duration += timeSinceStart
 		// runtime.ReadMemStats(&memStats)
 		// b.netAllocs += memStats.Mallocs - b.startAllocs
@@ -321,7 +327,7 @@ func (b *B) StartTimerWithoutMarker() {
 		// runtime.ReadMemStats(&memStats)
 		// b.startAllocs = memStats.Mallocs
 		// b.startBytes = memStats.TotalAlloc
-		b.start = highPrecisionTimeNow()
+		b.codspeedStartTimer()
 		b.timerOn = true
 		b.savedMeasurement = false
 		// b.loop.i &^= loopPoisonTimer
