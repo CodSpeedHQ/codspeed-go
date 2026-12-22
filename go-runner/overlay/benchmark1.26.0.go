@@ -379,14 +379,6 @@ func (b *B) Elapsed() time.Duration {
 	return d
 }
 
-func (b *B) codspeedStartTimer() {
-	b.start = highPrecisionTimeNow()
-}
-
-func (b *B) codspeedElapsed() time.Duration {
-	return highPrecisionTimeSince(b.start)
-}
-
 // ReportMetric adds "n unit" to the reported benchmark results.
 // If the metric is per-iteration, the caller should divide by b.N,
 // and by convention units should end in "/op".

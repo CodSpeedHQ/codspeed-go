@@ -144,22 +144,7 @@
  }
 
  // Elapsed returns the measured elapsed time of the benchmark.
-@@ -369,6 +376,14 @@
- 	return d
- }
-
-+func (b *B) codspeedStartTimer() {
-+	b.start = highPrecisionTimeNow()
-+}
-+
-+func (b *B) codspeedElapsed() time.Duration {
-+	return highPrecisionTimeSince(b.start)
-+}
-+
- // ReportMetric adds "n unit" to the reported benchmark results.
- // If the metric is per-iteration, the caller should divide by b.N,
- // and by convention units should end in "/op".
-@@ -408,9 +423,9 @@
+@@ -408,9 +415,9 @@
 
  func (b *B) loopSlowPath() bool {
  	// Consistency checks
@@ -172,7 +157,7 @@
  	if b.loop.i&loopPoisonMask != 0 {
  		panic(fmt.Sprintf("unknown loop stop condition: %#x", b.loop.i))
  	}
-@@ -426,7 +441,11 @@
+@@ -426,7 +433,11 @@
  		}
  		// Within a b.Loop loop, we don't use b.N (to avoid confusion).
  		b.N = 0
@@ -184,7 +169,7 @@
 
  		// Start the next iteration.
  		b.loop.i++
-@@ -445,16 +464,31 @@
+@@ -445,16 +456,31 @@
  		more = false
  	} else {
  		// Handle fixed time case
@@ -218,7 +203,7 @@
  	// Start the next iteration.
  	b.loop.i++
  	return true
-@@ -495,6 +529,8 @@
+@@ -495,6 +521,8 @@
  // whereas b.N-based benchmarks must run the benchmark function (and any
  // associated setup and cleanup) several times.
  func (b *B) Loop() bool {
@@ -227,7 +212,7 @@
  	// This is written such that the fast path is as fast as possible and can be
  	// inlined.
  	//
-@@ -509,6 +545,7 @@
+@@ -509,6 +537,7 @@
  	//   path can do consistency checks and fail.
  	if b.loop.i < b.loop.n {
  		b.loop.i++
@@ -235,7 +220,7 @@
  		return true
  	}
  	return b.loopSlowPath()
-@@ -535,6 +572,9 @@
+@@ -535,6 +564,9 @@
  	MemAllocs uint64        // The total number of memory allocations.
  	MemBytes  uint64        // The total number of bytes allocated.
 
@@ -245,7 +230,7 @@
  	// Extra records additional metrics reported by ReportMetric.
  	Extra map[string]float64
  }
-@@ -715,6 +755,9 @@
+@@ -715,6 +747,9 @@
  			w:     os.Stdout,
  			bench: true,
  		},
@@ -255,7 +240,7 @@
  		importPath: importPath,
  		benchFunc: func(b *B) {
  			for _, Benchmark := range bs {
-@@ -724,6 +767,9 @@
+@@ -724,6 +759,9 @@
  		benchTime: benchTime,
  		bstate:    bstate,
  	}
@@ -265,7 +250,7 @@
  	if Verbose() {
  		main.chatty = newChattyPrinter(main.w)
  	}
-@@ -752,6 +798,7 @@
+@@ -752,6 +790,7 @@
  						chatty: b.chatty,
  						bench:  true,
  					},
@@ -273,7 +258,7 @@
  					benchFunc: b.benchFunc,
  					benchTime: b.benchTime,
  				}
-@@ -760,6 +807,8 @@
+@@ -760,6 +799,8 @@
  			}
  			r := b.doBench()
  			if b.failed {
@@ -282,7 +267,7 @@
  				// The output could be very long here, but probably isn't.
  				// We print it all, regardless, because we don't want to trim the reason
  				// the benchmark failed.
-@@ -767,6 +816,8 @@
+@@ -767,6 +808,8 @@
  				continue
  			}
  			results := r.String()
@@ -291,7 +276,7 @@
  			if b.chatty != nil {
  				fmt.Fprintf(b.w, "%-*s\t", s.maxLen, benchName)
  			}
-@@ -827,6 +878,7 @@
+@@ -827,6 +870,7 @@
  			chatty:  b.chatty,
  			bench:   true,
  		},

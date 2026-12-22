@@ -308,7 +308,7 @@ func (b *B) SaveMeasurement() {
 // while performing steps that you don't want to measure.
 func (b *B) StopTimerWithoutMarker() {
 	if b.timerOn {
-		timeSinceStart := b.codspeedElapsed()
+		timeSinceStart := highPrecisionTimeSince(b.start)
 		b.duration += timeSinceStart
 		// runtime.ReadMemStats(&memStats)
 		// b.netAllocs += memStats.Mallocs - b.startAllocs
@@ -327,7 +327,7 @@ func (b *B) StartTimerWithoutMarker() {
 		// runtime.ReadMemStats(&memStats)
 		// b.startAllocs = memStats.Mallocs
 		// b.startBytes = memStats.TotalAlloc
-		b.codspeedStartTimer()
+		b.start = highPrecisionTimeNow()
 		b.timerOn = true
 		b.savedMeasurement = false
 		// b.loop.i &^= loopPoisonTimer

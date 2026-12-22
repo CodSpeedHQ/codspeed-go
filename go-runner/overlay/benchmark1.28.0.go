@@ -28,6 +28,15 @@ func initBenchmarkFlags() {
 	flag.Var(&benchTime, "test.benchtime", "run each benchmark for duration `d` or N times if `d` is of the form Nx")
 }
 
+// Go 1.28 removed the package-level highPrecisionTime helpers used by codspeed.go.
+func highPrecisionTimeNow() time.Time {
+	return time.Now()
+}
+
+func highPrecisionTimeSince(start time.Time) time.Duration {
+	return time.Since(start)
+}
+
 var (
 	matchBenchmarks *string
 	benchmarkMemory *bool
@@ -380,14 +389,6 @@ func (b *B) Elapsed() time.Duration {
 		d += time.Since(b.start)
 	}
 	return d
-}
-
-func (b *B) codspeedStartTimer() {
-	b.start = time.Now()
-}
-
-func (b *B) codspeedElapsed() time.Duration {
-	return time.Since(b.start)
 }
 
 // ReportMetric adds "n unit" to the reported benchmark results.
