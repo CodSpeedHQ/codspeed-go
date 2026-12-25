@@ -195,6 +195,12 @@ func saveCodspeedResults(b *B, r BenchmarkResult, benchName string) {
 	var nameParts []string
 	current := &b.common
 	for current.parent != nil {
+		// Go 1.28 points repeated-run clones at the original B, keeping its name.
+		if current.parent.name == current.name {
+			current = current.parent
+			continue
+		}
+
 		// Extract the sub-benchmark part by removing parent prefix
 		parentName := current.parent.name
 		if strings.HasPrefix(current.name, parentName+"/") {

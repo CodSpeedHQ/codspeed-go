@@ -8,6 +8,28 @@ use tempfile::TempDir;
 
 mod overlay;
 
+/// Parses a Go version like `go1.26.8` or the pre-release `go1.28rc1`.
+/// Pre-releases are normalized to the corresponding `major.minor.patch` release.
+pub(crate) fn parse_go_version(version: &str) -> anyhow::Result<semver::Version> {
+    use std::sync::LazyLock;
+
+    static GO_VERSION: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(r"^go(\d+)\.(\d+)(?:\.(\d+))?(?:(?:alpha|beta|rc)\d+)?$").unwrap()
+    });
+
+    let captures = GO_VERSION
+        .captures(version)
+        .with_context(|| format!("Invalid Go version format: {version}"))?;
+    let major = captures[1].parse()?;
+    let minor = captures[2].parse()?;
+    let patch = match captures.get(3) {
+        Some(patch) => patch.as_str().parse()?,
+        None => 0,
+    };
+
+    Ok(semver::Version::new(major, minor, patch))
+}
+
 fn check_c_compiler(go_binary: &Path) -> anyhow::Result<()> {
     let output = Command::new(go_binary)
         .args(["env", "CC"])
@@ -140,4 +162,29 @@ fn find_go_binary() -> anyhow::Result<PathBuf> {
     }
 
     Ok(go_binary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_go_version;
+    use semver::Version;
+
+    #[test]
+    fn parses_go_prerelease_versions() {
+        assert_eq!(
+            parse_go_version("go1.28rc1").unwrap(),
+            Version::new(1, 28, 0)
+        );
+        assert_eq!(
+            parse_go_version("go1.28beta2").unwrap(),
+            Version::new(1, 28, 0)
+        );
+        assert_eq!(
+            parse_go_version("go1.26.8").unwrap(),
+            Version::new(1, 26, 8)
+        );
+        assert!(parse_go_version("go1.28invalid").is_err());
+        assert!(parse_go_version("go1.28.").is_err());
+        assert!(parse_go_version("1.28").is_err());
+    }
 }
