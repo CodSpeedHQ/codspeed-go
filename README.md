@@ -12,6 +12,10 @@ This repo contains the integration libraries for using CodSpeed in Go:
 - [`go-runner`](./go-runner/): Golang benchmark builder and runner
 - [`compat/testing`](./compat/testing/): Compatibility layer for the `testing` package.
 
+## Instrument
+
+`codspeed-go` uses the [Walltime instrument](https://codspeed.io/docs/instruments/walltime) to measure real elapsed wall-clock time, including I/O, database queries, network calls, and concurrent Go code. In CI, run walltime benchmarks on bare-metal [Macro Runners](https://codspeed.io/docs/features/macro-runners) for low-noise results.
+
 ## Usage
 
 Integrating CodSpeed into your Go codebase requires **no modification**. You can continue using `go test` and the `testing` package as you normally would. When running your benchmarks in CI with CodSpeed, we will manually build and run the benchmarks and report the results to CodSpeed.
